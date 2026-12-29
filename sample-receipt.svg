@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="560" viewBox="0 0 420 560">
+  <rect width="420" height="560" fill="#ffffff"/>
+  <rect x="10" y="10" width="400" height="540" fill="none" stroke="#dddddd"/>
+  <g font-family="sans-serif" fill="#222222">
+    <text x="210" y="60" font-size="26" text-anchor="middle">示例超市（虚构）</text>
+    <text x="210" y="95" font-size="16" text-anchor="middle">2026年1月2日</text>
+    <line x1="40" y1="120" x2="380" y2="120" stroke="#999999" stroke-dasharray="4 4"/>
+    <text x="50" y="165" font-size="20">牛奶</text><text x="370" y="165" font-size="20" text-anchor="end">198</text>
+    <text x="50" y="210" font-size="20">鸡蛋</text><text x="370" y="210" font-size="20" text-anchor="end">248</text>
+    <text x="50" y="255" font-size="20">蔬菜</text><text x="370" y="255" font-size="20" text-anchor="end">834</text>
+    <line x1="40" y1="285" x2="380" y2="285" stroke="#999999" stroke-dasharray="4 4"/>
+    <text x="50" y="330" font-size="20">小計</text><text x="370" y="330" font-size="20" text-anchor="end">1,280</text>
+    <text x="50" y="380" font-size="24" font-weight="bold">合計</text>
+    <text x="370" y="380" font-size="24" font-weight="bold" text-anchor="end">1,280円</text>
+    <text x="50" y="430" font-size="18">お預り</text><text x="370" y="430" font-size="18" text-anchor="end">2,000</text>
+    <text x="50" y="470" font-size="18">お釣り</text><text x="370" y="470" font-size="18" text-anchor="end">720</text>
+    <text x="210" y="525" font-size="14" fill="#888888" text-anchor="middle">虚构示例收据 · Fictional sample receipt</text>
+  </g>
+</svg>

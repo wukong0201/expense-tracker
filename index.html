@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日常开销 · Expense Tracker</title>
+<style>
+:root{--bg:#fff8f0;--card:#fff;--ink:#2b2b3a;--muted:#8a8aa3;--line:#f0e6da;--coral:#ff7a59;--peach:#ffb199;--blue:#7aa2ff;--purple:#a78bfa;--ok:#2e9e6b;--warn:#e8a13a;--bad:#e05252;--radius:16px}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#fff8f0,#eef2ff);color:var(--ink);min-height:100vh}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 96px}
+header{display:flex;justify-content:space-between;align-items:center;margin:8px 0 14px}
+h1{font-size:22px;margin:0}.sub{color:var(--muted);font-size:13px;margin-top:2px}
+.badge{background:#fff3e0;color:#b26a00;border:1px solid #ffd9a0;padding:4px 10px;border-radius:999px;font-size:12px}
+.hero{background:linear-gradient(135deg,var(--coral),var(--peach));color:#fff;border-radius:20px;padding:20px;box-shadow:0 8px 24px rgba(255,122,89,.3)}
+.hero .label{font-size:13px;opacity:.9}.hero .amount{font-size:36px;font-weight:700;margin:4px 0}
+.hero .row{display:flex;gap:16px;font-size:13px;opacity:.95;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-top:14px}
+.card h2{font-size:16px;margin:0 0 12px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px;background:#fff;color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cats{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.cat{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-size:14px;cursor:pointer}
+.cat.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn{background:linear-gradient(135deg,var(--coral),var(--peach));color:#fff;border:0;border-radius:12px;padding:13px;width:100%;font-size:16px;font-weight:600;cursor:pointer;margin-top:16px}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.btn.small{width:auto;padding:8px 14px;font-size:14px;margin-top:0}
+.tx{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.tx:last-child{border-bottom:0}.tx .meta{color:var(--muted);font-size:12px;margin-top:2px}
+.tx .amt{font-weight:700;white-space:nowrap}.tx .amt.in{color:var(--ok)}
+.tx button{background:none;border:0;color:var(--muted);cursor:pointer;font-size:13px;padding:2px 4px}
+.bar{height:8px;background:#f3ece3;border-radius:99px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--purple));border-radius:99px}
+.bar i.warn{background:var(--warn)}.bar i.bad{background:var(--bad)}
+.statrow{display:flex;justify-content:space-between;font-size:14px;margin-top:12px}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-top:1px solid var(--line);display:flex;justify-content:center;gap:8px;padding:10px}
+nav button{border:0;background:none;font-size:15px;padding:8px 18px;border-radius:999px;cursor:pointer;color:var(--muted)}
+nav button.on{background:var(--ink);color:#fff}
+section{display:none}section.on{display:block}
+.donutwrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.legend{font-size:14px;line-height:1.9}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+.empty{color:var(--muted);text-align:center;padding:24px 0;font-size:14px}
+.note{font-size:13px;color:var(--muted);line-height:1.7}
+@media(max-width:480px){.hero .amount{font-size:30px}nav button{padding:8px 9px;font-size:14px}}
+.lowconf{background:#fff8e1!important;border-color:var(--warn)!important}
+.status{font-size:13px;color:var(--muted);line-height:1.7;margin-top:8px;white-space:pre-wrap}
+.status.err{color:var(--bad)}
+#receiptPreview{max-width:100%;border-radius:10px;margin-top:10px;display:none}
+.parsebox{background:#fffaf2;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.8;margin-top:10px;display:none}
+.parsebox .low{color:#b26a00;font-weight:600}
+.toggle{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);margin:10px 0}
+.toggle input{width:auto}
+.reportitem{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;cursor:pointer}
+.reportitem .meta{color:var(--muted);font-size:12px;margin-top:2px}
+pre.report{white-space:pre-wrap;font:13px/1.8 -apple-system,"PingFang SC",sans-serif;background:#fffaf2;border:1px solid var(--line);border-radius:10px;padding:12px}
+.fxrow{display:grid;grid-template-columns:90px 1fr;gap:10px;align-items:center;margin-top:8px}
+.fxrow label{margin:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>日常开销</h1><div class="sub">Expense Tracker · 数据只存在你的浏览器里</div></div>
+  <span class="badge" id="sampleBadge">示例数据</span>
+</header>
+
+<section id="tab-home" class="on">
+  <div class="hero">
+    <div class="label" id="heroLabel">本月支出</div>
+    <div class="amount" id="heroAmount">0 円</div>
+    <div class="row"><span id="heroIncome">收入 0</span><span id="heroCount">0 笔</span><span id="heroBudget"></span></div>
+  </div>
+
+  <div class="card">
+    <h2>收据拍照识别</h2>
+    <p class="note">图片只在本机浏览器里处理，不上传任何服务器。识别结果只会填入下方表单、<b>不会自动入账</b>，请逐项核对（标黄的是把握不大的字段）后再点保存。OCR 引擎在你点击识别时才从 CDN 按需加载，离线或加载失败时可改用粘贴文本解析或手动填写。</p>
+    <label>收据照片</label>
+    <input id="receiptFile" type="file" accept="image/*" capture="environment">
+    <img id="receiptPreview" alt="收据预览">
+    <div class="grid2">
+      <div><label>识别语言</label><select id="ocrLang">
+        <option value="jpn+eng">日文 + 英文</option>
+        <option value="chi_sim+eng">中文 + 英文</option>
+        <option value="eng">英文</option>
+      </select></div>
+      <div><label>&nbsp;</label><button class="btn small" id="ocrBtn" style="width:100%;padding:11px">识别收据</button></div>
+    </div>
+    <div class="status" id="ocrStatus"></div>
+    <label>识别文本（可编辑；也可直接粘贴收据文字）</label>
+    <textarea id="ocrText" rows="6" placeholder="识别后文本会出现在这里，也可以手动粘贴"></textarea>
+    <div class="grid2">
+      <div><button class="btn ghost small" id="parseTextBtn" style="width:100%;padding:11px">解析文本填入表单</button></div>
+      <div><button class="btn ghost small" id="sampleReceiptBtn" style="width:100%;padding:11px">载入虚构示例收据</button></div>
+    </div>
+    <div class="parsebox" id="parseBox"></div>
+  </div>
+
+  <div class="card">
+    <h2>记一笔</h2>
+    <div class="grid2">
+      <div><label>类型</label><select id="fType"><option value="expense">支出</option><option value="income">收入</option></select></div>
+      <div><label>金额</label><input id="fAmount" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></div>
+    </div>
+    <label>分类</label><div class="cats" id="fCats"></div>
+    <div class="grid2">
+      <div><label>日期</label><input id="fDate" type="date"></div>
+      <div><label>币种</label><select id="fCurrency"></select></div>
+    </div>
+    <label>店铺 / 来源（可选）</label><input id="fMerchant" placeholder="例如：示例超市">
+    <label>内容（可选，一行一项）</label><textarea id="fItems" rows="3" placeholder="牛奶 198&#10;鸡蛋 248"></textarea>
+    <button class="btn" id="saveBtn">保存</button>
+  </div>
+
+  <div class="card"><h2>最近记录</h2><div id="recentList"></div></div>
+</section>
+
+<section id="tab-stats">
+  <div class="card">
+    <h2>月度分类汇总</h2>
+    <div class="grid2">
+      <div><label>月份</label><input id="sMonth" type="month"></div>
+      <div><label>币种</label><select id="sCurrency"></select></div>
+    </div>
+    <div class="donutwrap" style="margin-top:14px"><svg id="donut" width="160" height="160" viewBox="0 0 160 160"></svg><div class="legend" id="legend"></div></div>
+    <div id="statBars"></div>
+  </div>
+  <div class="card">
+    <h2>月预算</h2>
+    <div class="grid2">
+      <div><label>总预算（所选币种）</label><input id="bTotal" type="number" min="0" placeholder="例如 80000"></div>
+      <div><label>&nbsp;</label><button class="btn small" id="budgetBtn" style="width:100%;padding:11px">保存预算</button></div>
+    </div>
+    <div id="budgetStatus"></div>
+    <p class="note">预算达到 80% 时提醒，超支时标红。预算按币种分别保存，不做汇率换算。</p>
+  </div>
+  <div class="card">
+    <h2>手动汇率换算视图（可选）</h2>
+    <p class="note">各币种默认独立统计、互不换算。这里可以自己填汇率，把所选月份各币种支出折算到一个基准币种看总量。<b>汇率是你手动填的、不是实时汇率</b>，请自行核对；没填汇率的币种不会计入折算总额。</p>
+    <label>基准币种</label><select id="fxBase"></select>
+    <div id="fxRates"></div>
+    <button class="btn ghost" id="fxSaveBtn">保存手动汇率</button>
+    <div id="fxResult"></div>
+  </div>
+</section>
+
+<section id="tab-history">
+  <div class="card">
+    <h2>历史记录</h2>
+    <div class="filters">
+      <div><label>月份</label><input id="hMonth" type="month"></div>
+      <div><label>分类</label><select id="hCat"><option value="">全部分类</option></select></div>
+    </div>
+    <label>搜索店铺或内容</label><input id="hSearch" placeholder="关键词">
+    <div id="historyList" style="margin-top:8px"></div>
+  </div>
+</section>
+
+<section id="tab-reports">
+  <div class="card">
+    <h2>周报 / 月报</h2>
+    <p class="note">纯静态页面没有服务器，无法在你关掉页面时后台推送。实现方式：<b>打开页面时自动检查</b>——到了周一（或之后首次打开）生成上周周报，到了每月 1 日（或之后首次打开）生成上月月报，报告存档在本机下面的列表里。开启浏览器通知后，页面打开期间生成新报告时会提醒你。想要真定时推送需自托管后端，接口说明见 README。</p>
+    <label class="toggle"><input type="checkbox" id="repWeekly"> 自动生成周报（上周，周一至周日）</label>
+    <label class="toggle"><input type="checkbox" id="repMonthly"> 自动生成月报（上月）</label>
+    <label class="toggle"><input type="checkbox" id="repNotify"> 生成报告时浏览器通知（需授权，页面打开期间有效）</label>
+    <div class="status" id="repStatus"></div>
+    <div class="grid2">
+      <div><button class="btn ghost small" id="genWeeklyBtn" style="width:100%;padding:11px">立即生成上周周报</button></div>
+      <div><button class="btn ghost small" id="genMonthlyBtn" style="width:100%;padding:11px">立即生成上月月报</button></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>历史报告</h2>
+    <div id="reportList"></div>
+    <div id="reportDetail"></div>
+  </div>
+</section>
+
+<section id="tab-settings">
+  <div class="card">
+    <h2>数据</h2>
+    <p class="note">所有记录保存在浏览器 localStorage，不上传任何服务器。换设备或清浏览器数据前请先导出备份。</p>
+    <button class="btn ghost" id="exportBtn">导出 JSON 备份</button>
+    <label>导入 JSON 备份</label><input id="importFile" type="file" accept="application/json">
+    <button class="btn ghost" id="clearSampleBtn">清除示例数据</button>
+    <button class="btn ghost" id="resetBtn">清空全部数据</button>
+  </div>
+  <div class="card">
+    <h2>关于这个开源版</h2>
+    <p class="note">这是个人记账工具的脱敏开源版：记一笔、分类、月度汇总、预算提醒、历史筛选、本地存储，外加浏览器端收据识别（图片不上传）、打开页面时自动生成的周报/月报、多币种与手动汇率视图。附近超市优惠采集依赖外部服务，未包含。界面中的店铺、金额、日期均为虚构示例。</p>
+  </div>
+</section>
+</div>
+
+<nav>
+  <button data-tab="home" class="on">记账</button>
+  <button data-tab="stats">统计</button>
+  <button data-tab="history">历史</button>
+  <button data-tab="reports">报告</button>
+  <button data-tab="settings">设置</button>
+</nav>
+
+<script>
+"use strict";
+const CATEGORIES=["餐饮","买菜与食品","交通","日用品","购物","娱乐","医疗","住房与账单","其他"];
+const COLORS=["#ff7a59","#ffb199","#7aa2ff","#a78bfa","#2e9e6b","#e8a13a","#e05252","#4aa3a2","#9a9ab0"];
+/*TESTABLE-START*/
+const CURRENCIES=[
+ {code:"JPY",label:"JPY 円",symbol:"円",decimals:0},
+ {code:"CNY",label:"CNY 元",symbol:"元",decimals:2},
+ {code:"USD",label:"USD $",symbol:"$",decimals:2},
+ {code:"EUR",label:"EUR €",symbol:"€",decimals:2},
+ {code:"GBP",label:"GBP £",symbol:"£",decimals:2},
+ {code:"KRW",label:"KRW ₩",symbol:"₩",decimals:0},
+ {code:"TWD",label:"TWD NT$",symbol:"NT$",decimals:0},
+ {code:"HKD",label:"HKD HK$",symbol:"HK$",decimals:2},
+ {code:"AUD",label:"AUD A$",symbol:"A$",decimals:2},
+ {code:"CAD",label:"CAD C$",symbol:"C$",decimals:2},
+ {code:"SGD",label:"SGD S$",symbol:"S$",decimals:2},
+ {code:"THB",label:"THB ฿",symbol:"฿",decimals:2}
+];
+const CUR={};CURRENCIES.forEach(c=>CUR[c.code]=c);
+function fmtMoney(n,c){const d=CUR[c]?CUR[c].decimals:2;return Number(n).toLocaleString("zh-CN",{minimumFractionDigits:0,maximumFractionDigits:d})+" "+(CUR[c]?CUR[c].symbol:c);}
+
+function parseAmountToken(str){
+  if(!str)return null;
+  const m=String(str).replace(/,/g,"").match(/\d+(?:\.\d{1,2})?/g);
+  if(!m)return null;
+  const vals=m.map(Number).filter(v=>isFinite(v));
+  return vals.length?Math.max.apply(null,vals):null;
+}
+const TOTAL_RE=/(合計金額|合計|お会計|総計|請求金額|合计金额|合计|总计|应付|实付|TOTAL|AMOUNT\s*DUE|BALANCE)/i;
+const EXCLUDE_RE=/(お釣り|お預り|預り|找零|现金|現金|CASH|CHANGE|消費税|内税|外税|税額|TAX|小計|SUBTOTAL|ポイント|POINT)/i;
+function parseReceiptText(text){
+  const raw=String(text||"");
+  const lines=raw.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  const out={merchant:"",date:"",amount:null,currency:"",items:[],
+    confidence:{merchant:0,date:0,amount:0,currency:0,items:0}};
+  // date
+  let dm=raw.match(/(20\d{2})\s*[年\/\-.]\s*(\d{1,2})\s*[月\/\-.]\s*(\d{1,2})\s*日?/);
+  if(dm){
+    const y=+dm[1],mo=+dm[2],d=+dm[3];
+    if(mo>=1&&mo<=12&&d>=1&&d<=31){
+      out.date=y+"-"+String(mo).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+      out.confidence.date=0.9;
+    }
+  }
+  // currency guess
+  if(/₩|KRW/.test(raw)){out.currency="KRW";out.confidence.currency=0.8;}
+  else if(/€|EUR/.test(raw)){out.currency="EUR";out.confidence.currency=0.8;}
+  else if(/£|GBP/.test(raw)){out.currency="GBP";out.confidence.currency=0.8;}
+  else if(/円|JPY|¥\s*\d/.test(raw)&&/[ぁ-んァ-ヶ]/.test(raw)){out.currency="JPY";out.confidence.currency=0.8;}
+  else if(/人民币|RMB|CNY/.test(raw)){out.currency="CNY";out.confidence.currency=0.8;}
+  else if(/\$|USD/.test(raw)){out.currency="USD";out.confidence.currency=0.6;}
+  else if(/元/.test(raw)){out.currency="CNY";out.confidence.currency=0.5;}
+  // merchant: first plausible line
+  for(const line of lines){
+    if(/^\d/.test(line))continue;
+    if(/(TEL|電話|〒|領収書|レシート|RECEIPT|INVOICE)/i.test(line))continue;
+    if(TOTAL_RE.test(line))continue;
+    out.merchant=line.replace(/\s+/g," ").slice(0,40);
+    out.confidence.merchant=0.6;
+    break;
+  }
+  // total amount
+  let labelled=null,fallback=null;
+  for(const line of lines){
+    const amt=parseAmountToken(line.replace(/(20\d{2})[\/\-.]\d{1,2}[\/\-.]\d{1,2}/g,""));
+    if(amt===null)continue;
+    if(TOTAL_RE.test(line)&&!EXCLUDE_RE.test(line)){
+      if(labelled===null||amt>labelled)labelled=amt;
+    }else if(!EXCLUDE_RE.test(line)){
+      if(fallback===null||amt>fallback)fallback=amt;
+    }
+  }
+  if(labelled!==null){out.amount=labelled;out.confidence.amount=0.9;}
+  else if(fallback!==null){out.amount=fallback;out.confidence.amount=0.4;}
+  // items: lines ending with an amount, excluding totals/tax/cash/date
+  for(const line of lines){
+    if(TOTAL_RE.test(line)||EXCLUDE_RE.test(line))continue;
+    if(/(TEL|電話|〒|領収書|レシート|RECEIPT)/i.test(line))continue;
+    if(line===out.merchant)continue;
+    const m=line.match(/^(.*?)[\s:：]*[¥$€£₩]?\s*(\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?\s*(?:円|元)?$/);
+    if(!m)continue;
+    const name=m[1].replace(/[¥$€£₩:：\s]+$/,"").trim();
+    if(!name||/^\d+$/.test(name))continue;
+    if(out.date&&line.includes(out.date.slice(0,4)))continue;
+    out.items.push(name+" "+m[2].replace(/,/g,""));
+  }
+  out.confidence.items=out.items.length?0.6:0;
+  return out;
+}
+function isoDate(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function addDays(d,n){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x;}
+function lastWeekPeriod(now){
+  const dow=(now.getDay()+6)%7; // Mon=0
+  const thisMon=addDays(now,-dow);
+  const start=addDays(thisMon,-7),end=addDays(thisMon,-1);
+  return {type:"weekly",start:isoDate(start),end:isoDate(end),
+    prevStart:isoDate(addDays(start,-7)),prevEnd:isoDate(addDays(start,-1)),
+    key:"weekly-"+isoDate(start),label:"周报 "+isoDate(start)+" ~ "+isoDate(end)};
+}
+function lastMonthPeriod(now){
+  const first=new Date(now.getFullYear(),now.getMonth(),1);
+  const end=addDays(first,-1);
+  const start=new Date(end.getFullYear(),end.getMonth(),1);
+  const prevEnd=addDays(start,-1);
+  const prevStart=new Date(prevEnd.getFullYear(),prevEnd.getMonth(),1);
+  return {type:"monthly",start:isoDate(start),end:isoDate(end),
+    prevStart:isoDate(prevStart),prevEnd:isoDate(prevEnd),
+    key:"monthly-"+isoDate(start).slice(0,7),
+    label:"月报 "+isoDate(start).slice(0,7)};
+}
+function buildPeriodReport(tx,budgets,period,createdAt){
+  const inRange=(t,a,b)=>t.date>=a&&t.date<=b;
+  const cur=tx.filter(t=>inRange(t,period.start,period.end));
+  const prev=tx.filter(t=>inRange(t,period.prevStart,period.prevEnd));
+  const codes=[];
+  cur.concat(prev).forEach(t=>{if(codes.indexOf(t.currency)<0)codes.push(t.currency);});
+  const byCurrency=codes.map(code=>{
+    const list=cur.filter(t=>t.currency===code);
+    const plist=prev.filter(t=>t.currency===code);
+    const expense=list.filter(t=>t.type==="expense").reduce((a,t)=>a+Number(t.amount),0);
+    const income=list.filter(t=>t.type==="income").reduce((a,t)=>a+Number(t.amount),0);
+    const prevExpense=plist.filter(t=>t.type==="expense").reduce((a,t)=>a+Number(t.amount),0);
+    const byCat={};CATEGORIES.forEach(c=>byCat[c]=0);
+    list.filter(t=>t.type==="expense").forEach(t=>{byCat[t.category]=(byCat[t.category]||0)+Number(t.amount);});
+    let largest=null;
+    list.filter(t=>t.type==="expense").forEach(t=>{if(!largest||Number(t.amount)>Number(largest.amount))largest=t;});
+    const budget=period.type==="monthly"&&budgets?Number(budgets[code])||null:null;
+    return {currency:code,expense,income,count:list.length,prevExpense,
+      changePct:prevExpense>0?(expense-prevExpense)/prevExpense*100:null,
+      byCat,budget,budgetPct:budget?expense/budget*100:null,
+      largest:largest?{amount:Number(largest.amount),category:largest.category,merchant:largest.merchant||"",date:largest.date}:null};
+  });
+  return {id:"r-"+period.key,type:period.type,key:period.key,label:period.label,
+    start:period.start,end:period.end,createdAt:createdAt||new Date().toISOString(),
+    txCount:cur.length,byCurrency};
+}
+function reportToText(r){
+  const lines=[r.label+"（"+r.start+" ~ "+r.end+"）","共 "+r.txCount+" 笔"];
+  if(!r.byCurrency.length)lines.push("本期无记录");
+  r.byCurrency.forEach(c=>{
+    lines.push("","【"+c.currency+"】支出 "+fmtMoney(c.expense,c.currency)+" · 收入 "+fmtMoney(c.income,c.currency)+" · "+c.count+" 笔");
+    lines.push("环比上期支出："+(c.changePct===null?"上期无支出，无法比较":(c.changePct>=0?"+":"")+c.changePct.toFixed(1)+"%（上期 "+fmtMoney(c.prevExpense,c.currency)+"）"));
+    if(c.budget)lines.push("预算执行："+fmtMoney(c.expense,c.currency)+" / "+fmtMoney(c.budget,c.currency)+"（"+Math.round(c.budgetPct)+"%）");
+    const cats=CATEGORIES.filter(k=>c.byCat[k]>0).sort((a,b)=>c.byCat[b]-c.byCat[a]);
+    if(cats.length)lines.push("分类："+cats.map(k=>k+" "+fmtMoney(c.byCat[k],c.currency)).join("；"));
+    if(c.largest)lines.push("最大单笔："+fmtMoney(c.largest.amount,c.currency)+"（"+c.largest.category+(c.largest.merchant?" · "+c.largest.merchant:"")+"，"+c.largest.date+"）");
+  });
+  return lines.join("\n");
+}
+/*TESTABLE-END*/
+
+const KEY="expense-tracker-v1";
+
+function sampleData(){
+  const now=new Date(), y=now.getFullYear(), m=String(now.getMonth()+1).padStart(2,"0");
+  const d=day=>`${y}-${m}-${String(Math.min(day,28)).padStart(2,"0")}`;
+  return {sample:true,budgets:{JPY:80000},reports:[],fx:{base:"JPY",rates:{}},reportSettings:{weekly:true,monthly:true,notify:false,checked:{}},tx:[
+    {id:"s1",type:"expense",amount:1280,currency:"JPY",category:"买菜与食品",date:d(2),merchant:"示例超市",items:"牛奶 198\n鸡蛋 248\n蔬菜 834"},
+    {id:"s2",type:"expense",amount:980,currency:"JPY",category:"餐饮",date:d(3),merchant:"示例拉面店",items:"拉面 980"},
+    {id:"s3",type:"expense",amount:460,currency:"JPY",category:"交通",date:d(4),merchant:"示例电车",items:"往返车票"},
+    {id:"s4",type:"expense",amount:1580,currency:"JPY",category:"日用品",date:d(6),merchant:"示例药妆店",items:"洗发水 880\n纸巾 700"},
+    {id:"s5",type:"income",amount:50000,currency:"JPY",category:"其他",date:d(1),merchant:"示例收入",items:""},
+    {id:"s6",type:"expense",amount:3200,currency:"JPY",category:"娱乐",date:d(8),merchant:"示例电影院",items:"电影票 2 张"},
+    {id:"s7",type:"expense",amount:6500,currency:"JPY",category:"住房与账单",date:d(10),merchant:"示例电力公司",items:"电费"}
+  ]};
+}
+function normalize(st){st=st||{};st.budgets=st.budgets||{};st.tx=Array.isArray(st.tx)?st.tx:[];
+ st.reports=Array.isArray(st.reports)?st.reports:[];st.fx=st.fx&&st.fx.rates?st.fx:{base:"JPY",rates:{}};
+ st.reportSettings=Object.assign({weekly:true,monthly:true,notify:false,checked:{}},st.reportSettings||{});
+ if(!st.reportSettings.checked)st.reportSettings.checked={};return st;}
+function load(){try{const raw=localStorage.getItem(KEY);if(raw)return normalize(JSON.parse(raw));}catch(e){}const s=sampleData();save(s);return s;}
+function save(state){localStorage.setItem(KEY,JSON.stringify(state));}
+let state=load();
+let selectedCat="餐饮";
+
+const $=id=>document.getElementById(id);
+const fmt=fmtMoney;
+const monthOf=date=>String(date).slice(0,7);
+const thisMonth=()=>{const n=new Date();return n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0");};
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+function totals(month,currency){
+  const list=state.tx.filter(t=>monthOf(t.date)===month&&t.currency===currency);
+  const expense=list.filter(t=>t.type==="expense").reduce((a,t)=>a+Number(t.amount),0);
+  const income=list.filter(t=>t.type==="income").reduce((a,t)=>a+Number(t.amount),0);
+  const byCat={};CATEGORIES.forEach(c=>byCat[c]=0);
+  list.filter(t=>t.type==="expense").forEach(t=>{byCat[t.category]=(byCat[t.category]||0)+Number(t.amount);});
+  return {list,expense,income,byCat};
+}
+
+function txHTML(t){
+  const sign=t.type==="income"?"+":"−";
+  return `<div class="tx"><div><div>${esc(t.category)}${t.merchant?" · "+esc(t.merchant):""}</div>
+  <div class="meta">${esc(t.date)}${t.items?" · "+esc(t.items.split("\n")[0]):""}</div></div>
+  <div style="text-align:right"><div class="amt ${t.type==="income"?"in":""}">${sign}${fmt(t.amount,t.currency)}</div>
+  <button data-del="${t.id}">删除</button></div></div>`;
+}
+
+function render(){
+  $("sampleBadge").style.display=state.sample?"":"none";
+  const cur=$("sCurrency").value||"JPY";
+  const t=totals(thisMonth(),cur);
+  $("heroLabel").textContent="本月支出（"+cur+"）";
+  $("heroAmount").textContent=fmt(t.expense,cur);
+  $("heroIncome").textContent="收入 "+fmt(t.income,cur);
+  $("heroCount").textContent=t.list.length+" 笔";
+  const budget=state.budgets[cur];
+  $("heroBudget").textContent=budget?("预算 "+fmt(budget,cur)+" · 已用 "+Math.round(t.expense/budget*100)+"%"):"未设预算";
+
+  const sorted=[...state.tx].sort((a,b)=>b.date.localeCompare(a.date));
+  $("recentList").innerHTML=sorted.slice(0,8).map(txHTML).join("")||'<div class="empty">还没有记录，记下第一笔吧</div>';
+
+  // stats
+  const month=$("sMonth").value||thisMonth();
+  const st=totals(month,cur);
+  const entries=CATEGORIES.map((c,i)=>[c,st.byCat[c]||0,COLORS[i]]).filter(e=>e[1]>0);
+  const total=st.expense||1;let acc=0;const R=62,C=2*Math.PI*R;
+  $("donut").innerHTML=entries.length?entries.map(([c,v,color])=>{
+    const frac=v/total,off=-acc*C;acc+=frac;
+    return `<circle cx="80" cy="80" r="${R}" fill="none" stroke="${color}" stroke-width="26" stroke-dasharray="${frac*C} ${C}" stroke-dashoffset="${off}" transform="rotate(-90 80 80)"/>`;
+  }).join(""):`<circle cx="80" cy="80" r="${R}" fill="none" stroke="#eee" stroke-width="26"/>`;
+  $("legend").innerHTML=entries.length?entries.map(([c,v,color])=>`<div><span class="dot" style="background:${color}"></span>${c} ${fmt(v,cur)}（${Math.round(v/total*100)}%）</div>`).join(""):'<div class="empty">本月暂无支出</div>';
+  $("statBars").innerHTML=entries.map(([c,v,color])=>`<div class="statrow"><span>${c}</span><span>${fmt(v,cur)}</span></div><div class="bar"><i style="width:${v/total*100}%;background:${color}"></i></div>`).join("");
+
+  // budget status
+  if(budget){
+    const pct=st.expense/budget*100,cls=pct>=100?"bad":pct>=80?"warn":"";
+    const msg=pct>=100?"已超支":pct>=80?"已达预算 80%，注意控制":"预算内";
+    $("budgetStatus").innerHTML=`<div class="statrow"><span>${month} 已支出 ${fmt(st.expense,cur)} / ${fmt(budget,cur)}</span><span>${Math.round(pct)}% · ${msg}</span></div><div class="bar"><i class="${cls}" style="width:${Math.min(pct,100)}%"></i></div>`;
+  }else $("budgetStatus").innerHTML='<p class="note">尚未设置该币种预算。</p>';
+
+  // history
+  const hm=$("hMonth").value,hc=$("hCat").value,q=$("hSearch").value.trim();
+  const hist=sorted.filter(t=>(!hm||monthOf(t.date)===hm)&&(!hc||t.category===hc)&&(!q||(t.merchant+t.items+t.category).includes(q)));
+  $("historyList").innerHTML=hist.map(txHTML).join("")||'<div class="empty">没有符合条件的记录</div>';
+
+  renderFx(month);renderReports();
+  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
+    state.tx=state.tx.filter(t=>t.id!==b.dataset.del);save(state);render();
+  });
+}
+
+let currenciesPopulated=false;
+function populateCurrencies(){
+  if(currenciesPopulated)return;currenciesPopulated=true;
+  const opts=CURRENCIES.map(c=>`<option value="${c.code}">${c.label}</option>`).join("");
+  ["fCurrency","sCurrency","fxBase"].forEach(id=>{const el=$(id);const v=el.value;el.innerHTML=opts;el.value=CUR[v]?v:"JPY";});
+  $("fxBase").value=CUR[state.fx.base]?state.fx.base:"JPY";
+}
+function init(){
+  populateCurrencies();
+  $("fCats").innerHTML=CATEGORIES.map(c=>`<button type="button" class="cat ${c===selectedCat?"on":""}" data-cat="${c}">${c}</button>`).join("");
+  document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{selectedCat=b.dataset.cat;init();});
+  $("hCat").innerHTML='<option value="">全部分类</option>'+CATEGORIES.map(c=>`<option>${c}</option>`).join("");
+  const today=new Date().toISOString().slice(0,10);
+  if(!$("fDate").value)$("fDate").value=today;
+  if(!$("sMonth").value)$("sMonth").value=thisMonth();
+  if(!$("hMonth").value)$("hMonth").value=thisMonth();
+  render();
+}
+
+$("saveBtn").onclick=()=>{
+  const amount=Number($("fAmount").value);
+  if(!amount||amount<=0){alert("请填写有效金额");return;}
+  state.tx.push({id:"t"+Date.now(),type:$("fType").value,amount,currency:$("fCurrency").value,
+    category:selectedCat,date:$("fDate").value||new Date().toISOString().slice(0,10),
+    merchant:$("fMerchant").value.trim(),items:$("fItems").value.trim()});
+  state.sample=false;save(state);
+  $("fAmount").value="";$("fMerchant").value="";$("fItems").value="";
+  render();
+};
+$("budgetBtn").onclick=()=>{
+  const v=Number($("bTotal").value),cur=$("sCurrency").value;
+  if(!v||v<=0){alert("请填写有效预算");return;}
+  state.budgets[cur]=v;save(state);render();
+};
+["sMonth","sCurrency","hMonth","hCat","hSearch"].forEach(id=>$(id).addEventListener("input",render));
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==="tab-"+b.dataset.tab));
+  render();
+});
+$("exportBtn").onclick=()=>{
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="expense-tracker-backup.json";a.click();
+};
+$("importFile").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  f.text().then(txt=>{try{const data=JSON.parse(txt);
+    if(!Array.isArray(data.tx))throw new Error("bad format");
+    state=normalize({sample:false,budgets:data.budgets||{},tx:data.tx,reports:data.reports,fx:data.fx,reportSettings:data.reportSettings});currenciesPopulated=false;init();save(state);alert("导入成功");
+  }catch(err){alert("导入失败：文件格式不正确");}});
+};
+$("clearSampleBtn").onclick=()=>{
+  state.tx=state.tx.filter(t=>!String(t.id).startsWith("s"));state.sample=false;save(state);render();
+};
+$("resetBtn").onclick=()=>{
+  if(confirm("确定清空全部数据？此操作不可恢复。")){state=normalize({sample:false,budgets:{},tx:[]});save(state);render();}
+};
+
+/* ---------- 手动汇率视图 ---------- */
+let fxInputsKey="";
+function renderFx(month){
+  const base=state.fx.base||"JPY";
+  if($("fxBase").value!==base)$("fxBase").value=base;
+  const codes=[];
+  state.tx.filter(t=>monthOf(t.date)===month&&t.type==="expense").forEach(t=>{
+    if(t.currency!==base&&codes.indexOf(t.currency)<0)codes.push(t.currency);});
+  const key=base+"|"+codes.join(",");
+  if(key!==fxInputsKey){
+    fxInputsKey=key;
+    $("fxRates").innerHTML=codes.length?codes.map(c=>
+      `<div class="fxrow"><label>1 ${c} =</label><input data-fx="${c}" type="number" min="0" step="any" placeholder="手动汇率（${base}）" value="${state.fx.rates[c]||""}"></div>`).join("")
+      :'<p class="note">所选月份只有基准币种支出，无需填汇率。</p>';
+  }
+  let total=0;const missing=[];let any=false;
+  CURRENCIES.forEach(({code})=>{
+    const exp=totals(month,code).expense;if(!exp)return;
+    if(code===base){total+=exp;any=true;}
+    else if(Number(state.fx.rates[code])>0){total+=exp*Number(state.fx.rates[code]);any=true;}
+    else missing.push(code);
+  });
+  $("fxResult").innerHTML=any
+    ?`<div class="statrow"><span>${month} 折算总支出（手动汇率，非实时）</span><span>${fmt(total,base)}</span></div>`
+      +(missing.length?`<p class="note">未计入（没填汇率）：${missing.join("、")}</p>`:"")
+    :'<p class="note">所选月份暂无支出。</p>';
+}
+$("fxBase").addEventListener("change",()=>{state.fx.base=$("fxBase").value;fxInputsKey="";save(state);render();});
+$("fxSaveBtn").onclick=()=>{
+  document.querySelectorAll("[data-fx]").forEach(inp=>{
+    const v=Number(inp.value);
+    if(v>0)state.fx.rates[inp.dataset.fx]=v;else delete state.fx.rates[inp.dataset.fx];
+  });
+  state.fx.base=$("fxBase").value;save(state);render();
+  alert("手动汇率已保存（非实时汇率，请自行核对）");
+};
+
+/* ---------- 收据识别 ---------- */
+const SAMPLE_RECEIPT=()=>{const t=new Date();
+  const ds=t.getFullYear()+"年"+(t.getMonth()+1)+"月"+t.getDate()+"日";
+  return ["示例超市（虚构）",ds,"牛奶 198","鸡蛋 248","蔬菜 834","小計 1,280","合計 1,280円","お預り 2,000","お釣り 720"].join("\n");};
+let tesseractPromise=null;
+function ensureTesseract(loader){
+  if(typeof window!=="undefined"&&window.Tesseract)return Promise.resolve(window.Tesseract);
+  if(tesseractPromise)return tesseractPromise;
+  const load=loader||(()=>new Promise((resolve,reject)=>{
+    const sc=document.createElement("script");
+    sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+    sc.onload=()=>window.Tesseract?resolve(window.Tesseract):reject(new Error("engine missing"));
+    sc.onerror=()=>reject(new Error("CDN load failed"));
+    document.head.appendChild(sc);
+  }));
+  tesseractPromise=Promise.resolve().then(load).catch(e=>{tesseractPromise=null;throw e;});
+  return tesseractPromise;
+}
+function setOcrStatus(msg,isErr){const el=$("ocrStatus");el.textContent=msg;el.className="status"+(isErr?" err":"");}
+function markLow(id,low){const el=$(id);if(el.classList)el.classList.toggle("lowconf",!!low);}
+function parseAndFill(engineConfidence){
+  const parsed=parseReceiptText($("ocrText").value);
+  const c=parsed.confidence;
+  $("fType").value="expense";
+  if(parsed.amount!==null)$("fAmount").value=parsed.amount;
+  if(parsed.date)$("fDate").value=parsed.date;
+  if(parsed.merchant)$("fMerchant").value=parsed.merchant;
+  if(parsed.items.length)$("fItems").value=parsed.items.join("\n");
+  if(parsed.currency&&CUR[parsed.currency])$("fCurrency").value=parsed.currency;
+  markLow("fAmount",c.amount<0.7);markLow("fDate",c.date<0.7);
+  markLow("fMerchant",c.merchant<0.7);markLow("fItems",c.items<0.7);
+  markLow("fCurrency",c.currency<0.7);
+  const row=(label,val,conf)=>`<div>${label}：${esc(val||"未识别")}${conf<0.7?' <span class="low">（把握不大，请核对）</span>':""}</div>`;
+  const box=$("parseBox");box.style.display="block";
+  box.innerHTML="<b>解析结果已填入下方表单，未自动入账。</b>"
+    +(typeof engineConfidence==="number"?`<div>OCR 引擎置信度：${Math.round(engineConfidence)}%</div>`:"")
+    +row("店铺",parsed.merchant,c.merchant)+row("日期",parsed.date,c.date)
+    +row("总金额",parsed.amount!==null?fmt(parsed.amount,parsed.currency||$("fCurrency").value):"",c.amount)
+    +row("币种",parsed.currency,c.currency)
+    +row("明细",parsed.items.length?parsed.items.length+" 行":"",c.items)
+    +"<div>请逐项核对、修改后，再点「保存」入账。</div>";
+  return parsed;
+}
+$("parseTextBtn").onclick=()=>{parseAndFill();setOcrStatus("已按文本解析填入表单，请核对后保存。");};
+$("sampleReceiptBtn").onclick=()=>{
+  $("ocrText").value=SAMPLE_RECEIPT();parseAndFill();
+  setOcrStatus("这是虚构示例收据（仓库里有 sample-receipt.svg），已解析填入表单，未入账。");
+};
+$("receiptFile").addEventListener("change",()=>{
+  const f=$("receiptFile").files&&$("receiptFile").files[0];
+  if(f&&typeof URL!=="undefined"&&URL.createObjectURL){
+    const img=$("receiptPreview");img.src=URL.createObjectURL(f);img.style.display="block";
+  }
+});
+$("ocrBtn").onclick=async()=>{
+  const f=$("receiptFile").files&&$("receiptFile").files[0];
+  if(!f){setOcrStatus("请先选择或拍摄一张收据照片。",true);return;}
+  setOcrStatus("正在按需加载 OCR 引擎（首次需联网下载，之后浏览器会缓存）…");
+  try{
+    const T=await ensureTesseract();
+    setOcrStatus("识别中…图片只在本机处理，不上传。");
+    const res=await T.recognize(f,$("ocrLang").value,{logger:m=>{
+      if(m&&m.status==="recognizing text")setOcrStatus("识别中…"+Math.round((m.progress||0)*100)+"%（本机处理，不上传）");
+    }});
+    const text=(res&&res.data&&res.data.text)||"";
+    const conf=res&&res.data?res.data.confidence:undefined;
+    if(!text.trim()){setOcrStatus("没识别出文字。可以换张更清晰、正对拍摄的照片，或在下方手动粘贴文本解析。",true);return;}
+    $("ocrText").value=text;
+    parseAndFill(conf);
+    setOcrStatus("识别完成，已填入表单（未自动入账），请逐项核对标黄字段后保存。准确率有限，金额务必核对。");
+  }catch(e){
+    setOcrStatus("OCR 引擎加载或识别失败（可能离线或 CDN 不可达）。已降级：请在下方粘贴收据文字点「解析文本填入表单」，或直接手动填写记账表单。",true);
+  }
+};
+["fAmount","fDate","fMerchant","fItems","fCurrency"].forEach(id=>{
+  $(id).addEventListener("input",()=>markLow(id,false));
+});
+
+/* ---------- 周报 / 月报 ---------- */
+let selectedReportId="";
+function generateReport(period,force){
+  const existing=state.reports.find(r=>r.key===period.key);
+  if(existing&&!force)return null;
+  const report=buildPeriodReport(state.tx,state.budgets,period);
+  if(!force&&report.txCount===0){
+    state.reportSettings.checked[period.key]="empty";save(state);return null;
+  }
+  state.reports=state.reports.filter(r=>r.key!==period.key);
+  state.reports.push(report);
+  state.reportSettings.checked[period.key]="done";
+  save(state);
+  return report;
+}
+function notifyReport(report){
+  try{
+    if(state.reportSettings.notify&&typeof Notification!=="undefined"&&Notification.permission==="granted"){
+      new Notification("记账报告已生成",{body:report.label+" 已存档到报告列表"});
+    }
+  }catch(e){}
+}
+function checkReportsDue(now){
+  now=now||new Date();
+  if(state.sample){
+    $("repStatus").textContent="当前是示例数据，不自动生成报告；清除示例、记账后，打开页面时会自动检查生成。也可以手动生成试看。";
+    return [];
+  }
+  const made=[];
+  if(state.reportSettings.weekly){
+    const p=lastWeekPeriod(now);
+    if(!state.reports.some(r=>r.key===p.key)&&!state.reportSettings.checked[p.key]){
+      const r=generateReport(p,false);if(r)made.push(r);
+    }
+  }
+  if(state.reportSettings.monthly){
+    const p=lastMonthPeriod(now);
+    if(!state.reports.some(r=>r.key===p.key)&&!state.reportSettings.checked[p.key]){
+      const r=generateReport(p,false);if(r)made.push(r);
+    }
+  }
+  made.forEach(notifyReport);
+  if(made.length)$("repStatus").textContent="已生成新报告："+made.map(r=>r.label).join("、");
+  if(made.length)render();
+  return made;
+}
+function download(name,blob){
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();
+}
+function exportReportImage(r){
+  const lines=reportToText(r).split("\n");
+  const canvas=document.createElement("canvas");
+  canvas.width=900;canvas.height=Math.max(220,lines.length*34+70);
+  const ctx=canvas.getContext("2d");
+  ctx.fillStyle="#fff8f0";ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle="#2b2b3a";ctx.font="24px sans-serif";
+  lines.forEach((line,i)=>ctx.fillText(line,36,58+i*34));
+  if(canvas.toBlob)canvas.toBlob(b=>download(r.key+".png",b),"image/png");
+}
+function renderReports(){
+  const rs=state.reportSettings;
+  if($("repWeekly").checked!==!!rs.weekly)$("repWeekly").checked=!!rs.weekly;
+  if($("repMonthly").checked!==!!rs.monthly)$("repMonthly").checked=!!rs.monthly;
+  if($("repNotify").checked!==!!rs.notify)$("repNotify").checked=!!rs.notify;
+  const list=[...state.reports].sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
+  $("reportList").innerHTML=list.length?list.map(r=>
+    `<div class="reportitem" data-report="${esc(r.id)}"><div>${esc(r.label)}</div>
+     <div class="meta">${r.txCount} 笔 · 生成于 ${esc(String(r.createdAt).slice(0,16).replace("T"," "))}</div></div>`).join("")
+    :'<div class="empty">暂无报告。到了周一/每月1日打开页面会自动生成，也可以手动生成。</div>';
+  document.querySelectorAll("[data-report]").forEach(el=>el.onclick=()=>{
+    selectedReportId=el.dataset.report;renderReports();
+  });
+  const r=list.find(x=>x.id===selectedReportId)||list[0];
+  $("reportDetail").innerHTML=r
+    ?`<pre class="report">${esc(reportToText(r))}</pre>
+      <div class="grid2">
+        <div><button class="btn ghost small" id="repExportText" style="width:100%;padding:11px">导出文本</button></div>
+        <div><button class="btn ghost small" id="repExportJson" style="width:100%;padding:11px">导出 JSON</button></div>
+      </div>
+      <button class="btn ghost" id="repExportImage">导出图片（PNG）</button>`
+    :"";
+  if(r){
+    $("repExportText").onclick=()=>download(r.key+".txt",new Blob([reportToText(r)],{type:"text/plain"}));
+    $("repExportJson").onclick=()=>download(r.key+".json",new Blob([JSON.stringify(r,null,2)],{type:"application/json"}));
+    $("repExportImage").onclick=()=>exportReportImage(r);
+  }
+}
+$("repWeekly").addEventListener("change",()=>{state.reportSettings.weekly=$("repWeekly").checked;save(state);checkReportsDue();render();});
+$("repMonthly").addEventListener("change",()=>{state.reportSettings.monthly=$("repMonthly").checked;save(state);checkReportsDue();render();});
+$("repNotify").addEventListener("change",async()=>{
+  if($("repNotify").checked){
+    if(typeof Notification==="undefined"){
+      $("repStatus").textContent="这个浏览器不支持通知，报告仍会存档在列表里。";
+      $("repNotify").checked=false;state.reportSettings.notify=false;save(state);return;
+    }
+    const perm=await Notification.requestPermission();
+    state.reportSettings.notify=perm==="granted";
+    $("repNotify").checked=state.reportSettings.notify;
+    $("repStatus").textContent=state.reportSettings.notify
+      ?"通知已开启：页面打开期间生成新报告时会提醒。关掉页面不会推送（无服务器）。"
+      :"通知未授权，报告仍会存档在列表里。";
+  }else state.reportSettings.notify=false;
+  save(state);
+});
+$("genWeeklyBtn").onclick=()=>{const r=generateReport(lastWeekPeriod(new Date()),true);selectedReportId=r.id;render();};
+$("genMonthlyBtn").onclick=()=>{const r=generateReport(lastMonthPeriod(new Date()),true);selectedReportId=r.id;render();};
+
+if(typeof window!=="undefined"){
+  window.ExpenseTracker={parseReceiptText,buildPeriodReport,reportToText,
+    lastWeekPeriod,lastMonthPeriod,checkReportsDue,ensureTesseract,
+    parseAndFill,getState:()=>state,CURRENCIES};
+}
+
+init();
+checkReportsDue();
+</script>
+</body>
+</html>
